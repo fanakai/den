@@ -28,6 +28,8 @@ struct GenParams {
     // Constrains the output: a GBNF grammar, or a JSON schema turned into one. Empty: free text.
     std::string grammar;
     std::string json_schema;
+    // False opens the reply with an empty reasoning block, when the model's template knows enable_thinking.
+    bool reasoning = true;
 };
 
 struct GenStats {
@@ -83,7 +85,7 @@ private:
     struct Request;
 
     Engine() = default;
-    std::string format(const Messages &messages, std::string &err) const;
+    std::string format(const Messages &messages, bool reasoning, std::string &err) const;
     bool start(int n_seq, std::string &err);
     void run();
 

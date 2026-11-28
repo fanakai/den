@@ -30,6 +30,7 @@ up on demand; a request may still name one.
 | `stream` | Server-sent events, `chat.completion.chunk` objects, then `data: [DONE]`. |
 | `stream_options.include_usage` | A last chunk with `usage` (prompt and completion tokens) and no choices. |
 | `response_format` | `text`; `json_object` (the reply is a JSON object); `json_schema` with `json_schema.schema` (the reply follows the schema). |
+| `reasoning_effort` | `none`: a reasoning model replies without reasoning first (llama.cpp and LiteRT-LM; other backends answer 400). Other values change nothing. |
 | `tools`, `functions` | Passed to the backend; a backend without tool calls answers 400 with its reason. |
 | `n` | 1 only; more gets 400. |
 

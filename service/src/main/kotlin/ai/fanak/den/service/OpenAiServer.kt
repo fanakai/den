@@ -202,6 +202,8 @@ class OpenAiServer(
             req["top_p"]?.jsonPrimitive?.floatOrNull ?: 0.95f,
             stop,
             jsonSchema = jsonSchema,
+            // Only "none" changes anything: the models here reason or not, without levels.
+            reasoning = if (req.str("reasoning_effort") == "none") false else null,
             tools = tools.map { t ->
                 Tool(t.str("name") ?: throw HttpError(400, "a tool needs a name"), t.str("description").orEmpty(), t["parameters"]?.toString() ?: "{}")
             },

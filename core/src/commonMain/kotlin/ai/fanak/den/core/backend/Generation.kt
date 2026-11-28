@@ -23,6 +23,8 @@ data class GenRequest(
     val jsonSchema: String? = null,
     // Functions the model may call; a backend without tool calls refuses the request.
     val tools: List<Tool> = emptyList(),
+    // False asks a reasoning model to reply without reasoning first; null leaves it to the model.
+    val reasoning: Boolean? = null,
 )
 
 // A function the model may call, as OpenAI describes one: its parameters are a JSON schema, as JSON text.
@@ -39,6 +41,7 @@ val GenRequest.features: Set<String>
         if (grammar != null) add(Features.GRAMMAR)
         if (jsonSchema != null) add(Features.JSON_SCHEMA)
         if (tools.isNotEmpty()) add(Features.TOOLS)
+        if (reasoning == false) add(Features.NO_REASONING)
     }
 
 // Why the reply ended: end of text or a stop string, `maxTokens`, or a full context.

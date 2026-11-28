@@ -28,6 +28,7 @@ import kotlinx.coroutines.launch
 // Drive from adb: am start -n ai.fanak.den.testapp/.MainActivity --es model qwen3-0.6b --es prompt "..." --ez autorun true
 // (--es hint private|cheap|fast: where the model may run, narrowed from what the Den app allows this app; fast: the fastest measured path first)
 // (--ei promptTokens N --ei outputTokens M: the lengths the app expects, which order the paths the recipe measured)
+// (--ez reasoning false: the reply without reasoning)
 class MainActivity : Activity() {
     private val scope = MainScope()
     private val den by lazy {
@@ -207,7 +208,8 @@ class MainActivity : Activity() {
                     return@launch
                 }
 
-                val req = GenRequest(listOf(ChatMessage(Role.USER, prompt.text.toString())), maxTokens = 128, temperature = 0f)
+                val req = GenRequest(listOf(ChatMessage(Role.USER, prompt.text.toString())), maxTokens = 128, temperature = 0f,
+                    reasoning = if (intent.hasExtra("reasoning")) intent.getBooleanExtra("reasoning", true) else null)
                 repeat(intent.getIntExtra("repeat", 1)) { i ->
                 // For trim tests: a wait between requests, while adb sends a trim-memory signal.
                 if (i > 0) kotlinx.coroutines.delay(intent.getIntExtra("pause", 0) * 1000L)

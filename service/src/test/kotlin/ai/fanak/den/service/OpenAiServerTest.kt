@@ -160,6 +160,11 @@ class OpenAiServerTest {
         assertEquals(schema, last?.jsonSchema)
         assertTrue(post("""{"model":"echo",$msg,"response_format":{"type":"json_schema"}}""").startsWith("HTTP/1.1 400"))
 
+        assertTrue(post("""{"model":"echo",$msg,"reasoning_effort":"none"}""").startsWith("HTTP/1.1 200"))
+        assertEquals(false, last?.reasoning)
+        assertTrue(post("""{"model":"echo",$msg,"reasoning_effort":"low"}""").startsWith("HTTP/1.1 200"))
+        assertEquals(null, last?.reasoning)
+
         assertTrue(post("""{"model":"echo",$msg,"n":2}""").startsWith("HTTP/1.1 400"))
         assertTrue(post("""{"model":"echo",$msg,"response_format":{"type":"text"},"tools":[]}""").startsWith("HTTP/1.1 200"))
         assertEquals(null, last?.jsonSchema)

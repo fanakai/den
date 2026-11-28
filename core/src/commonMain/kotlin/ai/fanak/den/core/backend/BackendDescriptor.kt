@@ -29,6 +29,7 @@ object Features {
     const val JSON_SCHEMA = "json_schema"
     const val TOOLS = "tools"
     const val EMBEDDINGS = "embeddings"
+    const val NO_REASONING = "no_reasoning"
 }
 
 /** What a backend is, as plain data: what the router, the pool and the Den screen read instead of its id. */
