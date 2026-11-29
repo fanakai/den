@@ -117,10 +117,11 @@ Java_ai_fanak_den_backend_llamacpp_LlamaNative_generate(JNIEnv *env, jobject, jl
     params.stop = utf8s(env, stop);
     params.cache = cache;
     params.threads = threads;
-    // [grammar, json schema], each empty when unused.
+    // [grammar, json schema, "off" for no reasoning], each empty when unused.
     auto k = utf8s(env, constraints);
     if (k.size() > 0) params.grammar = k[0];
     if (k.size() > 1) params.json_schema = k[1];
+    if (k.size() > 2) params.reasoning = k[2] != "off";
 
     // Bytes, not a jstring: NewStringUTF uses modified UTF-8 and breaks 4-byte characters.
     jmethodID on_text = env->GetMethodID(env->GetObjectClass(callback), "onText", "([B)Z");

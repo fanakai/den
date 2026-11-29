@@ -42,7 +42,7 @@ private val ABOUT = BackendDescriptor(
     tier = SupportTier.CORE,
     modes = setOf(BackendMode.CHAT),
     formats = setOf(ModelFormat.GGUF),
-    features = setOf(Features.GRAMMAR, Features.JSON_SCHEMA),
+    features = setOf(Features.GRAMMAR, Features.JSON_SCHEMA, Features.NO_REASONING),
 )
 
 class LlamaCppBackend : DenBackend {
@@ -121,7 +121,7 @@ private class LlamaSession(@Volatile private var handle: Long) : Session {
                         req.stop.map { it.encodeToByteArray() }.toTypedArray(),
                         req.cache,
                         req.threads ?: 0,
-                        arrayOf((req.grammar ?: "").encodeToByteArray(), (req.jsonSchema ?: "").encodeToByteArray()),
+                        arrayOf(req.grammar ?: "", req.jsonSchema ?: "", if (req.reasoning == false) "off" else "").map { it.encodeToByteArray() }.toTypedArray(),
                     ) { utf8 ->
                         trySendBlocking(GenEvent.Text(utf8.decodeToString())).isSuccess && isActive
                     }

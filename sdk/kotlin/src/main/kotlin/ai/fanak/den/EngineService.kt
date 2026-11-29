@@ -108,6 +108,7 @@ internal class EngineService : Service() {
                         grammar = constraints.getOrNull(0)?.ifEmpty { null },
                         jsonSchema = constraints.getOrNull(1)?.ifEmpty { null },
                         tools = constraints.getOrNull(2)?.let { JSON.decodeFromString(ListSerializer(Tool.serializer()), it) }.orEmpty(),
+                        reasoning = constraints.getOrNull(3)?.toBooleanStrictOrNull(),
                     )).collect { e ->
                         when (e) {
                             is GenEvent.Text -> callback.onText(e.text)

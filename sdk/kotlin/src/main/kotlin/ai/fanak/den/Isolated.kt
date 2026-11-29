@@ -243,7 +243,7 @@ private class IsolatedSession(
                 b.engine.generate(
                     id, req.messages.map { it.role.name }.toTypedArray(), req.messages.map { it.content }.toTypedArray(),
                     req.maxTokens, req.temperature, req.topP, req.stop.toTypedArray(), req.cache, req.threads ?: 0,
-                    arrayOf(req.grammar.orEmpty(), req.jsonSchema.orEmpty(), EngineService.JSON.encodeToString(ListSerializer(Tool.serializer()), req.tools)),
+                    arrayOf(req.grammar.orEmpty(), req.jsonSchema.orEmpty(), EngineService.JSON.encodeToString(ListSerializer(Tool.serializer()), req.tools), req.reasoning?.toString().orEmpty()),
                     callback,
                 )
             } catch (e: RemoteException) {

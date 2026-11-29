@@ -5,6 +5,7 @@ import ai.fanak.den.core.backend.BackendMode
 import ai.fanak.den.core.backend.Capabilities
 import ai.fanak.den.core.backend.ChatMessage
 import ai.fanak.den.core.backend.DenBackend
+import ai.fanak.den.core.backend.Features
 import ai.fanak.den.core.backend.GenEvent
 import ai.fanak.den.core.backend.GenRequest
 import ai.fanak.den.core.backend.Health
@@ -28,6 +29,7 @@ import com.google.ai.edge.litertlm.ExperimentalApi
 import com.google.ai.edge.litertlm.ExperimentalFlags
 import com.google.ai.edge.litertlm.Message
 import com.google.ai.edge.litertlm.SamplerConfig
+import com.google.ai.edge.litertlm.ThinkingConfig
 import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -47,6 +49,7 @@ private val ABOUT = BackendDescriptor(
     tier = SupportTier.CORE,
     modes = setOf(BackendMode.CHAT),
     formats = setOf(ModelFormat.LITERTLM),
+    features = setOf(Features.NO_REASONING),
 )
 
 /**
@@ -110,7 +113,7 @@ private class LiteRtLmSession(private val engine: Engine) : Session {
                 systemInstruction = turns.system?.let { Contents.of(it) },
                 initialMessages = turns.history.map { if (it.role == Role.ASSISTANT) Message.model(it.content) else Message.user(it.content) },
                 samplerConfig = sampler(req),
-            )
+            ).let { c -> req.reasoning?.let { c.copy(thinkingConfig = ThinkingConfig(it)) } ?: c }
             engine.createConversation(config).use { conversation ->
                 val stop = StopScan(req.stop)
                 val tags = ThoughtTags()

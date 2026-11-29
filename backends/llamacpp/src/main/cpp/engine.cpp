@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <chrono>
 #include <cstdlib>
+#include <cstring>
 #include <dirent.h>
 #include <mutex>
 
@@ -257,7 +258,7 @@ Engine::~Engine() {
     if (ctx_) llama_free(ctx_);
 }
 
-std::string Engine::format(const Messages &messages, std::string &err) const {
+std::string Engine::format(const Messages &messages, bool reasoning, std::string &err) const {
     std::vector<llama_chat_message> chat;
     size_t total = 0;
     for (const auto &m : messages) {
@@ -276,6 +277,8 @@ std::string Engine::format(const Messages &messages, std::string &err) const {
         return {};
     }
     buf.resize(n);
+    // What Qwen3's template adds for enable_thinking=false; the built-in templates take no such flag.
+    if (!reasoning && tmpl && std::strstr(tmpl, "enable_thinking")) buf += "<think>\n\n</think>\n\n";
     return buf;
 }
 
@@ -426,7 +429,7 @@ void Engine::run() {
 bool Engine::generate(const Messages &messages, const GenParams &params, const OnText &on_text,
                       GenStats &stats, std::string &err) {
     stats = {};
-    std::string prompt = format(messages, err);
+    std::string prompt = format(messages, params.reasoning, err);
     if (!err.empty()) return false;
 
     const llama_vocab *vocab = llama_model_get_vocab(model_.get());
