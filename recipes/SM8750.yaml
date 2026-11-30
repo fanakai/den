@@ -5,104 +5,104 @@ rankings:
   - model: { arch: qwen3, params_b: 0.6 }
     choices:
       - { backend: litertlm, accel: gpu, format: litertlm, quant: int4 }
-      - { backend: llamacpp, accel: cpu, format: gguf, quant: q4_0 }
       - { backend: llamacpp, accel: npu, format: gguf, quant: q4_0 }
       - { backend: llamacpp, accel: gpu, format: gguf, quant: q4_0 }
+      - { backend: llamacpp, accel: cpu, format: gguf, quant: q4_0 }
       - { backend: litertlm, accel: cpu, format: litertlm, quant: int4 }
       - { backend: llamacpp, accel: cpu, format: gguf, quant: q4_k_m }
     measured:
-      prefill_tps: 541.5
-      decode_tps: 80.3
+      prefill_tps: 522.6
+      decode_tps: 95.6
       device: Galaxy S25 (SM-S931B)
-      date: 2026-11-27
-      peak_ram_mb: 856
+      date: 2026-11-29
+      peak_ram_mb: 814
       sha256: bf1aba9ce8d963124407353c6aa4cbf72eba78db21ae133de983eac672ce83e0
-      protocol: den bench, 0.14.0-d2462f8f7, 0.19.1, automatic threads, 289-token prompt, 128 tokens greedy, 2094-token long prompt, 16 tokens, median of 3 runs, KV cache f16, release build, foreground, screen on, battery 98% charging, thermal NONE, each path after the phone cooled to thermal NONE (at most 10 minutes), Hexagon build (-Pden.hexagon)
+      protocol: den bench, 1.1.1-074f1f3f7, 0.20.0, automatic threads, 289-token prompt, 128 tokens greedy, 2094-token long prompt, 16 tokens, median of 3 runs, KV cache f16, release build, foreground, screen on, battery 16% charging, thermal NONE, each path after the phone cooled to thermal NONE (at most 10 minutes), Hexagon build (-Pden.hexagon)
     speeds:
       - choice: { backend: litertlm, accel: gpu, format: litertlm, quant: int4 }
-        prompt_tokens: 163
-        prefill_tps: 541.5
-        decode_tps: 80.3
-        long_prompt_tokens: 2080
-        prefill_long_tps: 1475.2
-        decode_long_tps: 63.7
-      - choice: { backend: llamacpp, accel: cpu, format: gguf, quant: q4_0 }
         prompt_tokens: 289
-        prefill_tps: 417.6
-        decode_tps: 59.2
+        prefill_tps: 522.6
+        decode_tps: 95.6
         long_prompt_tokens: 2094
-        prefill_long_tps: 152.8
-        decode_long_tps: 19.5
+        prefill_long_tps: 1734.9
+        decode_long_tps: 71.4
       - choice: { backend: llamacpp, accel: npu, format: gguf, quant: q4_0 }
         prompt_tokens: 289
-        prefill_tps: 1605.6
-        decode_tps: 36.3
+        prefill_tps: 4515.6
+        decode_tps: 86.1
         long_prompt_tokens: 2094
-        prefill_long_tps: 1362.4
-        decode_long_tps: 25.9
+        prefill_long_tps: 4146.5
+        decode_long_tps: 54.2
       - choice: { backend: llamacpp, accel: gpu, format: gguf, quant: q4_0 }
         prompt_tokens: 289
-        prefill_tps: 210.3
-        decode_tps: 38.1
+        prefill_tps: 1338.0
+        decode_tps: 60.5
         long_prompt_tokens: 2094
-        prefill_long_tps: 94.8
-        decode_long_tps: 15.4
+        prefill_long_tps: 858.2
+        decode_long_tps: 18.6
+      - choice: { backend: llamacpp, accel: cpu, format: gguf, quant: q4_0 }
+        prompt_tokens: 289
+        prefill_tps: 566.7
+        decode_tps: 62.6
+        long_prompt_tokens: 2094
+        prefill_long_tps: 274.4
+        decode_long_tps: 20.2
       - choice: { backend: litertlm, accel: cpu, format: litertlm, quant: int4 }
-        prompt_tokens: 163
-        prefill_tps: 28.3
-        decode_tps: 9.4
-        long_prompt_tokens: 2080
-        prefill_long_tps: 66.0
-        decode_long_tps: 9.2
+        prompt_tokens: 289
+        prefill_tps: 59.5
+        decode_tps: 10.5
+        long_prompt_tokens: 2094
+        prefill_long_tps: 71.2
+        decode_long_tps: 9.8
   - model: { arch: qwen3, params_b: 1.7 }
     choices:
-      - { backend: litertlm, accel: gpu, format: litertlm, quant: int4 }
       - { backend: llamacpp, accel: npu, format: gguf, quant: q4_0 }
+      - { backend: litertlm, accel: gpu, format: litertlm, quant: int4 }
       - { backend: llamacpp, accel: gpu, format: gguf, quant: q4_0 }
       - { backend: llamacpp, accel: cpu, format: gguf, quant: q4_0 }
       - { backend: litertlm, accel: cpu, format: litertlm, quant: int4 }
       - { backend: llamacpp, accel: cpu, format: gguf, quant: q4_k_m }
     measured:
-      prefill_tps: 297.5
-      decode_tps: 32.8
+      prefill_tps: 3211.1
+      decode_tps: 41.8
       device: Galaxy S25 (SM-S931B)
-      date: 2026-11-28
-      peak_ram_mb: 1022
-      sha256: 2a72330b504a6596d53a2c00923c57173b10f1b83e6a541213ffec08d1fc5de8
-      protocol: den bench, 0.14.0-d2462f8f7, 0.19.1, automatic threads, 289-token prompt, 128 tokens greedy, 2094-token long prompt, 16 tokens, median of 3 runs, KV cache f16, release build, foreground, screen on, battery 100% charging, thermal NONE, each path after the phone cooled to thermal NONE (at most 10 minutes), Hexagon build (-Pden.hexagon)
+      date: 2026-11-30
+      peak_ram_mb: 1222
+      sha256: c876f159707a4e4f70e045106c69db15bfc935a4981706fd4f65c6e7ea1e81c5
+      protocol: den bench, 1.1.1-074f1f3f7, 0.20.0, automatic threads, 289-token prompt, 128 tokens greedy, 2094-token long prompt, 16 tokens, median of 3 runs, KV cache f16, release build, foreground, screen on, battery 55% charging, thermal NONE, each path after the phone cooled to thermal NONE (at most 10 minutes), Hexagon build (-Pden.hexagon)
     speeds:
-      - choice: { backend: litertlm, accel: gpu, format: litertlm, quant: int4 }
-        prompt_tokens: 288
-        prefill_tps: 297.5
-        decode_tps: 32.8
-        long_prompt_tokens: 2093
-        prefill_long_tps: 484.7
-        decode_long_tps: 28.1
       - choice: { backend: llamacpp, accel: npu, format: gguf, quant: q4_0 }
         prompt_tokens: 289
-        prefill_tps: 1209.2
-        decode_tps: 23.4
+        prefill_tps: 3211.1
+        decode_tps: 41.8
         long_prompt_tokens: 2094
-        prefill_long_tps: 1130.7
-        decode_long_tps: 20.7
+        prefill_long_tps: 3313.3
+        decode_long_tps: 34.5
+      - choice: { backend: litertlm, accel: gpu, format: litertlm, quant: int4 }
+        prompt_tokens: 289
+        prefill_tps: 263.7
+        decode_tps: 40.7
+        long_prompt_tokens: 2094
+        prefill_long_tps: 675.5
+        decode_long_tps: 35.6
       - choice: { backend: llamacpp, accel: gpu, format: gguf, quant: q4_0 }
         prompt_tokens: 289
-        prefill_tps: 176.2
-        decode_tps: 21.9
+        prefill_tps: 613.6
+        decode_tps: 34.6
         long_prompt_tokens: 2094
-        prefill_long_tps: 79.9
-        decode_long_tps: 12.4
+        prefill_long_tps: 461.1
+        decode_long_tps: 15.3
       - choice: { backend: llamacpp, accel: cpu, format: gguf, quant: q4_0 }
         prompt_tokens: 289
-        prefill_tps: 174.0
-        decode_tps: 18.4
+        prefill_tps: 222.5
+        decode_tps: 31.6
         long_prompt_tokens: 2094
-        prefill_long_tps: 102.1
-        decode_long_tps: 13.2
+        prefill_long_tps: 150.6
+        decode_long_tps: 16.5
       - choice: { backend: litertlm, accel: cpu, format: litertlm, quant: int4 }
-        prompt_tokens: 288
-        prefill_tps: 35.7
-        decode_tps: 8.2
-        long_prompt_tokens: 2093
-        prefill_long_tps: 39.0
-        decode_long_tps: 7.9
+        prompt_tokens: 289
+        prefill_tps: 44.0
+        decode_tps: 9.5
+        long_prompt_tokens: 2094
+        prefill_long_tps: 55.8
+        decode_long_tps: 8.6

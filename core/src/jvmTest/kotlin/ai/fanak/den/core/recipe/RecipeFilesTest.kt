@@ -62,11 +62,11 @@ class RecipeFilesTest {
     private fun first(device: DeviceProfile, model: String, accels: Set<Accel>, recipes: List<Recipe> = repoRecipes) =
         Router(listOf(Llama(accels)), InMemoryRecipeStore(recipes), catalog, store).plan(model, device).first()
 
-    // Both S25 sizes put the CPU first; with the GPU first at 1.7B, a test sees which ranking a size takes.
-    private val gpuFirstAt17 = repoRecipes.map { r ->
+    // With llama.cpp alone, both S25 sizes put the GPU first; with the CPU first at 1.7B, a test sees which ranking a size takes.
+    private val cpuFirstAt17 = repoRecipes.map { r ->
         if (r.soc != "SM8750") r
         else r.copy(rankings = r.rankings.map { k ->
-            if (k.model.paramsB != 1.7) k else k.copy(choices = k.choices.sortedBy { it.accel != Accel.GPU })
+            if (k.model.paramsB != 1.7) k else k.copy(choices = k.choices.sortedBy { it.accel != Accel.CPU })
         })
     }
 
@@ -88,16 +88,16 @@ class RecipeFilesTest {
 
     @Test
     fun sizesBetweenMeasuredOnesTakeTheNearest() {
-        // On a log scale 1.2B is nearer 1.7B (GPU first here), 0.8B nearer 0.6B (CPU first).
-        assertEquals(Accel.GPU, first(s25, "qwen3-1.2b", setOf(Accel.CPU, Accel.GPU), gpuFirstAt17).accel)
-        assertEquals(Accel.CPU, first(s25, "qwen3-0.8b", setOf(Accel.CPU, Accel.GPU), gpuFirstAt17).accel)
+        // On a log scale 1.2B is nearer 1.7B (CPU first here), 0.8B nearer 0.6B (GPU first).
+        assertEquals(Accel.CPU, first(s25, "qwen3-1.2b", setOf(Accel.CPU, Accel.GPU), cpuFirstAt17).accel)
+        assertEquals(Accel.GPU, first(s25, "qwen3-0.8b", setOf(Accel.CPU, Accel.GPU), cpuFirstAt17).accel)
     }
 
     @Test
     fun anotherArchitectureUsesTheNearestSizeToo() {
-        val c = first(s25, "llama-1.1b", setOf(Accel.CPU, Accel.GPU), gpuFirstAt17)
+        val c = first(s25, "llama-1.1b", setOf(Accel.CPU, Accel.GPU), cpuFirstAt17)
         assertEquals(Source.RECIPE_SOC, c.source)
-        assertEquals(Accel.GPU, c.accel)
+        assertEquals(Accel.CPU, c.accel)
     }
 
     @Test
@@ -119,24 +119,24 @@ class RecipeFilesTest {
     fun s25FollowsItsRecipes() {
         val small = first(s25, "qwen3-0.6b", setOf(Accel.CPU, Accel.GPU))
         assertEquals(Source.RECIPE_SOC, small.source)
-        assertEquals(Accel.CPU to "q4_0", small.accel to small.variant.quant)
+        assertEquals(Accel.GPU to "q4_0", small.accel to small.variant.quant)
 
-        // Without LiteRT-LM and the NPU, llama.cpp's GPU is the first of its 1.7B choices left.
+        // Without LiteRT-LM and the NPU, llama.cpp's GPU is the first of the choices left at both sizes.
         val big = first(s25, "qwen3-1.7b", setOf(Accel.CPU, Accel.GPU))
         assertEquals(Accel.GPU to "q4_0", big.accel to big.variant.quant)
     }
 
     @Test
     fun s25SendsLongPromptsToTheNpu() {
-        val router = Router(listOf(Llama(setOf(Accel.CPU, Accel.GPU, Accel.NPU))), InMemoryRecipeStore(repoRecipes), catalog, store)
-        fun first(e: Expected?) = router.plan("qwen3-0.6b", s25, expected = e).first().accel
-        assertEquals(Accel.CPU, first(null))
-        assertEquals(Accel.NPU, first(Expected(2000, 16)))
-        assertEquals(Accel.CPU, first(Expected(300, 128)))
+        val router = withLiteRt(setOf(Accel.CPU, Accel.GPU, Accel.NPU))
+        fun first(e: Expected?) = router.paths("qwen3-0.6b", s25, e).first()
+        assertEquals("litertlm GPU int4", first(null))
+        assertEquals("llamacpp NPU q4_0", first(Expected(2000, 16)))
+        assertEquals("litertlm GPU int4", first(Expected(20, 512)))
     }
 
     // llama.cpp and LiteRT-LM on the CPU and the GPU, with a .litertlm file beside the GGUF ones.
-    private fun withLiteRt(): Router {
+    private fun withLiteRt(llamaAccels: Set<Accel> = setOf(Accel.CPU, Accel.GPU)): Router {
         val litert = object : DenBackend {
             override val id = "litertlm"
             override fun probe(device: DeviceProfile) = Capabilities(setOf(Accel.CPU, Accel.GPU), setOf(ModelFormat.LITERTLM))
@@ -147,7 +147,7 @@ class RecipeFilesTest {
             override fun variants(model: String) = catalog.variants(model) +
                 Variant(model, ModelFormat.LITERTLM, "int4", 400, 700, arch = "qwen3", params = sizes[model])
         }
-        return Router(listOf(Llama(setOf(Accel.CPU, Accel.GPU)), litert), InMemoryRecipeStore(repoRecipes), both, store)
+        return Router(listOf(Llama(llamaAccels), litert), InMemoryRecipeStore(repoRecipes), both, store)
     }
 
     private fun Router.paths(model: String, device: DeviceProfile, e: Expected? = null) =
@@ -156,7 +156,7 @@ class RecipeFilesTest {
     @Test
     fun s25ChoosesBetweenLlamaCppAndLiteRtLm() {
         val plan = withLiteRt().paths("qwen3-0.6b", s25)
-        assertEquals(listOf("litertlm GPU int4", "llamacpp CPU q4_0", "llamacpp GPU q4_0", "litertlm CPU int4"), plan.take(4))
+        assertEquals(listOf("litertlm GPU int4", "llamacpp GPU q4_0", "llamacpp CPU q4_0", "litertlm CPU int4"), plan.take(4))
     }
 
     @Test
