@@ -108,9 +108,12 @@ data class Recipe(
     // [sameSize]: only a ranking measured with this architecture and size, as for the first-run benchmark.
     fun choicesFor(arch: String?, params: Long?, sameSize: Boolean = false): List<RecipeChoice> {
         val r = rankingFor(arch, params, sameSize) ?: return emptyList()
-        val avoided = avoid.filter { it.model.arch == arch && near(it.model.paramsB, params!!) }.map { it.choice }
-        return r.choices - avoided.toSet()
+        return r.choices - avoidsFor(arch, params).map { it.choice }.toSet()
     }
+
+    /** The choices to avoid for a model of this architecture and size. */
+    fun avoidsFor(arch: String?, params: Long?): List<Avoid> =
+        if (params == null || params <= 0) emptyList() else avoid.filter { it.model.arch == arch && near(it.model.paramsB, params) }
 
     /** The measured speeds of the ranking [choicesFor] uses. */
     fun speedsFor(arch: String?, params: Long?, sameSize: Boolean = false): List<PathSpeed> =

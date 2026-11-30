@@ -1,0 +1,91 @@
+{
+  "description": "A path the recipe avoids for this model is left out of the whole plan, not only of the recipe's choices",
+  "device": {
+    "platform": "ANDROID",
+    "osApi": 34,
+    "soc": "SM7325",
+    "socFamily": "snapdragon-778g",
+    "abi": "arm64-v8a",
+    "ramMb": 5500,
+    "availRamMb": 1900
+  },
+  "backends": [
+    {
+      "id": "llamacpp",
+      "accels": [
+        "cpu",
+        "gpu"
+      ],
+      "formats": [
+        "gguf"
+      ]
+    }
+  ],
+  "variants": [
+    {
+      "model": "qwen3-0.6b",
+      "format": "gguf",
+      "quant": "q4_0",
+      "sizeBytes": 400000000,
+      "minRamMb": 381,
+      "arch": "qwen3",
+      "params": 596049920,
+      "kvBytesPerToken": 114688
+    }
+  ],
+  "recipes": [
+    {
+      "soc_family": "snapdragon-778g",
+      "soc": "SM7325",
+      "rankings": [
+        {
+          "model": {
+            "arch": "qwen3",
+            "params_b": 0.6
+          },
+          "choices": [
+            {
+              "backend": "llamacpp",
+              "accel": "gpu",
+              "format": "gguf",
+              "quant": "q4_0"
+            },
+            {
+              "backend": "llamacpp",
+              "accel": "cpu",
+              "format": "gguf",
+              "quant": "q4_0"
+            }
+          ]
+        }
+      ],
+      "avoid": [
+        {
+          "model": {
+            "arch": "qwen3",
+            "params_b": 0.6
+          },
+          "choice": {
+            "backend": "llamacpp",
+            "accel": "gpu",
+            "format": "gguf",
+            "quant": "q4_0"
+          },
+          "reason": "wrong output on this driver"
+        }
+      ]
+    }
+  ],
+  "request": {
+    "model": "qwen3-0.6b"
+  },
+  "expect": {
+    "plan": [
+      "llamacpp cpu q4_0"
+    ],
+    "source": "RECIPE_SOC",
+    "rejected": [
+      "q4_0 AVOIDED llamacpp gpu"
+    ]
+  }
+}

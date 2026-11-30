@@ -16,6 +16,7 @@ import ai.fanak.den.core.model.Artifact
 import ai.fanak.den.core.model.ModelCatalog
 import ai.fanak.den.core.model.ModelFormat
 import ai.fanak.den.core.model.ModelStore
+import ai.fanak.den.core.model.RemoteFile
 import ai.fanak.den.core.model.Variant
 import ai.fanak.den.core.recipe.InMemoryRecipeStore
 import ai.fanak.den.core.recipe.Recipe
@@ -51,6 +52,9 @@ class RouterCasesTest {
         val policy: RoutingPolicy = RoutingPolicy.LOCAL_ONLY,
         // Decode speeds of earlier requests on this phone, which the FAST hint orders by.
         val speeds: List<MeasuredSpeed> = emptyList(),
+        // The licence id of each file by quant, and the ids the app allows; null allows any.
+        val licences: Map<String, String> = emptyMap(),
+        val allowedLicences: Set<String>? = null,
         val request: Request,
         val expect: Expect,
     )
@@ -134,6 +138,9 @@ class RouterCasesTest {
         val backends = case.backends.map { Fake(it) }
         val catalog = object : ModelCatalog {
             override fun variants(model: String) = case.variants.filter { it.model == model }
+            override fun remote(variant: Variant) = case.licences[variant.quant]?.let {
+                RemoteFile("${variant.quant}.gguf", "https://example.com", "", variant.sizeBytes, licence = it)
+            }
         }
         val store = object : ModelStore {
             override suspend fun fetch(variant: Variant): Artifact = error("cases only plan")
@@ -148,6 +155,7 @@ class RouterCasesTest {
         }
         val router = Router(
             backends, InMemoryRecipeStore(case.recipes), catalog, store,
+            allowLicence = { id -> case.allowedLicences == null || id in case.allowedLicences },
             policy = case.policy, online = { case.network.online }, localNetwork = { case.network.localNetwork },
             speeds = speeds,
         )
@@ -171,9 +179,7 @@ class RouterCasesTest {
     @Test
     fun theCasesCoverEveryReasonTheyCanReach() {
         val reasons = cases().flatMap { it.second.expect.rejected }.map { it.split(" ")[1] }.toSet()
-        // LICENCE needs the app's rule, which is code: in RouterTest.
-        val reachable = RejectReason.entries.map { it.name }.toSet() - setOf("LICENCE")
-        assertEquals(reachable, reasons, "a reject reason without a case")
+        assertEquals(RejectReason.entries.map { it.name }.toSet(), reasons, "a reject reason without a case")
     }
 
     @Test

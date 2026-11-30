@@ -1,0 +1,66 @@
+{
+  "description": "A file under a licence the app does not allow is left out",
+  "device": {
+    "platform": "ANDROID",
+    "osApi": 34,
+    "soc": "SM7325",
+    "socFamily": "snapdragon-778g",
+    "abi": "arm64-v8a",
+    "ramMb": 5500,
+    "availRamMb": 1900
+  },
+  "backends": [
+    {
+      "id": "llamacpp",
+      "accels": [
+        "cpu",
+        "gpu"
+      ],
+      "formats": [
+        "gguf"
+      ]
+    }
+  ],
+  "variants": [
+    {
+      "model": "qwen3-0.6b",
+      "format": "gguf",
+      "quant": "q4_0",
+      "sizeBytes": 400000000,
+      "minRamMb": 381,
+      "arch": "qwen3",
+      "params": 596049920,
+      "kvBytesPerToken": 114688
+    },
+    {
+      "model": "qwen3-0.6b",
+      "format": "gguf",
+      "quant": "q4_k_m",
+      "sizeBytes": 420000000,
+      "minRamMb": 400,
+      "arch": "qwen3",
+      "params": 596049920,
+      "kvBytesPerToken": 114688
+    }
+  ],
+  "licences": {
+    "q4_0": "apache-2.0",
+    "q4_k_m": "cc-by-nc-4.0"
+  },
+  "allowedLicences": [
+    "apache-2.0"
+  ],
+  "request": {
+    "model": "qwen3-0.6b"
+  },
+  "expect": {
+    "plan": [
+      "llamacpp cpu q4_0",
+      "llamacpp gpu q4_0"
+    ],
+    "source": "DEFAULT",
+    "rejected": [
+      "q4_k_m LICENCE"
+    ]
+  }
+}

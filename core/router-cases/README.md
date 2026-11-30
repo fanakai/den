@@ -12,5 +12,7 @@ Each file is one routing case as data: a device profile, its backends, the catal
 - `policy`: `LOCAL_ONLY` (the default), `LOCAL_FIRST` or `REMOTE_FIRST`; `request.reach`: where this call may run the model, for an app the user limited.
 - `request.hint`: `PRIVATE`, `CHEAP` or `FAST`, as an app asks; it narrows the reach (`RouteHint.limit`), as the SDK and the Den app do.
 - `speeds`: `{ backend, accel, quant, decodeTps }` of earlier requests on this phone, which `FAST` orders by.
+- `licences`: the licence id of each file, by quant; `allowedLicences`: the ids the app allows, any when left out.
+- `recipes[].avoid`: a path that fails for one model; it is left out of the whole plan, and listed as `AVOIDED`.
 
 The numbers are test data, not measurements. Every reason a case can reach, every policy, every location and every hint must have a case.
