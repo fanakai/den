@@ -21,7 +21,8 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
-            implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.9.0")
+            // Flow and suspend functions are part of the API, so apps need it to compile against it.
+            api("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.9.0")
             implementation("com.charleskorn.kaml:kaml:0.68.0")
             implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")
             // IOException in common code; on the JVM it is java.io.IOException.

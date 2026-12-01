@@ -6,6 +6,8 @@ plugins {
 android {
     namespace = "ai.fanak.den.app"
     compileSdk = 36
+    // The NDK of backends/llamacpp, so the native libraries are stripped when the APK is packed.
+    ndkVersion = "29.0.14206865"
 
     defaultConfig {
         applicationId = "ai.fanak.den"

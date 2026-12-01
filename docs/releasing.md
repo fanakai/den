@@ -51,3 +51,5 @@ The namespace `ai.fanak` must be verified on the Central Portal, with the DNS TX
 ```
 
 puts the five libraries in `~/.m2/repository/ai/fanak/`, unsigned. A separate project with `mavenLocal()` in its repositories can then depend on `ai.fanak:den:0.1.0`.
+
+Most apps ship minified, and the libraries carry the R8 rules they need (`consumer-rules.pro` in `sdk/kotlin` and in each Android backend). The release build of `apps/demo` is minified, so running it on a phone checks them.

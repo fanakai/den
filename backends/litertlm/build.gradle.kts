@@ -22,6 +22,7 @@ android {
     compileSdk = 36
 
     defaultConfig {
+        consumerProguardFiles("consumer-rules.pro")
         minSdk = 28
         ndk { abiFilters += "arm64-v8a" }
         buildConfigField("String", "LITERTLM_VERSION", "\"$litertlm\"")
