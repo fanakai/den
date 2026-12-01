@@ -97,9 +97,11 @@ public final class ai/fanak/den/core/backend/BackendInstaller {
 	public fun <init> (Ljava/io/File;)V
 	public final fun commit (Ljava/lang/String;)V
 	public final fun dir (Ljava/lang/String;)Ljava/io/File;
+	public final fun failed (Lai/fanak/den/core/backend/BackendPack;)Z
 	public final fun install (Lai/fanak/den/core/backend/BackendPack;Lkotlin/jvm/functions/Function3;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static synthetic fun install$default (Lai/fanak/den/core/backend/BackendInstaller;Lai/fanak/den/core/backend/BackendPack;Lkotlin/jvm/functions/Function3;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public final fun installed ()Ljava/util/List;
+	public final fun markFailed (Lai/fanak/den/core/backend/BackendPack;)V
 	public final fun remove (Ljava/lang/String;)V
 	public final fun rollback (Ljava/lang/String;)V
 }

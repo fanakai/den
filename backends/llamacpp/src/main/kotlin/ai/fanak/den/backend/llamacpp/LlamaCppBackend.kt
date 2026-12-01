@@ -1,6 +1,8 @@
 package ai.fanak.den.backend.llamacpp
 
 import ai.fanak.den.core.backend.BackendDescriptor
+import ai.fanak.den.core.backend.BackendInstaller
+import ai.fanak.den.core.backend.BackendPack
 import ai.fanak.den.core.backend.BackendMode
 import ai.fanak.den.core.backend.Capabilities
 import ai.fanak.den.core.backend.KvCache
@@ -19,6 +21,8 @@ import ai.fanak.den.core.device.DeviceProfile
 import ai.fanak.den.core.device.Platform
 import ai.fanak.den.core.model.Artifact
 import ai.fanak.den.core.model.ModelFormat
+import android.content.Context
+import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.channels.trySendBlocking
@@ -31,6 +35,10 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+
+// Downloaded backend packs, under the app's files folder; a marker beside a pack while the engine loads it.
+private const val PACKS = "den/backends/llamacpp"
+private const val LOADING = ".loading"
 
 private val ABOUT = BackendDescriptor(
     id = "llamacpp",
@@ -45,7 +53,12 @@ private val ABOUT = BackendDescriptor(
     features = setOf(Features.GRAMMAR, Features.JSON_SCHEMA, Features.NO_REASONING),
 )
 
-class LlamaCppBackend : DenBackend {
+class LlamaCppBackend private constructor(private val packRoot: File?) : DenBackend {
+    constructor() : this(null as File?)
+
+    /** With the backend packs downloaded for this phone (OpenCL, Hexagon), under `files/den/backends/llamacpp`. */
+    constructor(context: Context) : this(File(context.filesDir, PACKS))
+
     override val id = "llamacpp"
 
     // ggml version and llama.cpp commit, e.g. "0.14.0-a1b2c3d".
@@ -57,13 +70,56 @@ class LlamaCppBackend : DenBackend {
     private var lastError: String? = null
 
     // The ggml device for each accelerator: GPU when the OpenCL backend found a device (Adreno 7xx and newer), NPU
-    // when the Hexagon backend opened a session (APKs built with den.hexagon). The CPU uses no device.
+    // when the Hexagon backend opened a session (a downloaded pack, or an APK built with den.hexagon). The CPU uses no
+    // device.
     private val devices by lazy {
+        val packs = packRoot?.let { usablePacks(it) }.orEmpty()
         val all = runCatching { LlamaNative.devices().map { it.split('\t') } }.getOrDefault(emptyList())
+        packRoot?.let { settlePacks(it, packs, all.map { d -> d.last() }.toSet()) }
         buildMap {
             put(Accel.CPU, "none")
             all.firstOrNull { it.last() == "gpu" }?.let { put(Accel.GPU, it.first()) }
             all.firstOrNull { it.last() == "npu" }?.let { put(Accel.NPU, it.first()) }
+        }
+    }
+
+    // The installed packs built for this engine version, passed to the engine. A pack whose load killed the process
+    // last time (its marker is still there) goes back to its previous version first.
+    private fun usablePacks(root: File): List<BackendPack> {
+        val installer = BackendInstaller(root)
+        root.listFiles().orEmpty().filter { it.name.endsWith(LOADING) }.forEach { marker ->
+            val id = marker.name.removeSuffix(LOADING)
+            runCatching {
+                installer.installed().firstOrNull { it.id == id }?.let { installer.markFailed(it) }
+                installer.rollback(id)
+            }
+            marker.delete()
+        }
+        val packs = installer.installed().filter { it.engine == id && it.engineVersion == version }
+        packs.forEach { File(root, it.id + LOADING).writeText("") }
+        LlamaNative.setPackDirs(packs.map { installer.dir(it.id).path }.toTypedArray())
+        return packs
+    }
+
+    // A pack is kept when the device it adds appeared, and goes back to its previous version otherwise.
+    private fun settlePacks(root: File, packs: List<BackendPack>, kinds: Set<String>) {
+        val installer = BackendInstaller(root)
+        for (p in packs) {
+            val names = p.files.map { it.name }
+            val wanted = when {
+                "libggml-hexagon.so" in names -> "npu"
+                "libggml-opencl.so" in names -> "gpu"
+                else -> null
+            }
+            runCatching {
+                if (wanted == null || wanted in kinds) {
+                    installer.commit(p.id)
+                } else {
+                    installer.markFailed(p)
+                    installer.rollback(p.id)
+                }
+            }
+            File(root, p.id + LOADING).delete()
         }
     }
 

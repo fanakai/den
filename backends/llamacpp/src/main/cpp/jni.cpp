@@ -51,6 +51,17 @@ void throw_engine(JNIEnv *env, const std::string &msg) {
 extern "C" {
 
 // Each entry is "name\tdescription\tgpu|npu|cpu".
+JNIEXPORT void JNICALL
+Java_ai_fanak_den_backend_llamacpp_LlamaNative_setPackDirs(JNIEnv *env, jobject, jobjectArray dirs) {
+    std::vector<std::string> out;
+    for (jsize i = 0; i < env->GetArrayLength(dirs); ++i) {
+        auto s = (jstring) env->GetObjectArrayElement(dirs, i);
+        out.push_back(str(env, s));
+        env->DeleteLocalRef(s);
+    }
+    den::set_pack_dirs(std::move(out));
+}
+
 JNIEXPORT jobjectArray JNICALL
 Java_ai_fanak_den_backend_llamacpp_LlamaNative_devices(JNIEnv *env, jobject) {
     auto devices = den::init_backends("");

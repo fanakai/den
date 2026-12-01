@@ -64,6 +64,9 @@ class DenService : Service() {
     private val scope = CoroutineScope(
         SupervisorJob() + Dispatchers.Default + CoroutineExceptionHandler { _, e -> Log.e("DenService", "uncaught", e) },
     )
+    // With the backend packs downloaded for this phone (BackendUpdates).
+    private val llama by lazy { LlamaCppBackend(this) }
+
     private val den by lazy {
         // Two apps at once share each decoding step of a model instead of waiting for each other (#154). The servers
         // of the Den screen run a model only when no file of it runs on the phone, LAN before cloud, and only for the
@@ -71,7 +74,7 @@ class DenService : Service() {
         val servers = { ServerSettings.all(this) }
         val config = DenConfig(
             mode = DenMode.EMBEDDED, parallel = 2, onDownload = ::progress, beforeDownload = ::beforeDownload,
-            backends = listOf(LlamaCppBackend(), LiteRtLmBackend(this), OpenAiEndpoints(servers), OpenAiEndpoints(servers, Location.CLOUD)),
+            backends = listOf(llama, LiteRtLmBackend(this), OpenAiEndpoints(servers), OpenAiEndpoints(servers, Location.CLOUD)),
             routing = RoutingPolicy.LOCAL_FIRST,
         )
         Den.connect(this, config).also { AliasSettings.applyTo(this, it.aliases) }
@@ -388,6 +391,7 @@ class DenService : Service() {
     override fun onCreate() {
         super.onCreate()
         current = this
+        scope.launch { runCatching { BackendUpdates.run(this@DenService, den.device(), llama.version) } }
         scope.launch {
             while (true) {
                 delay(60_000)

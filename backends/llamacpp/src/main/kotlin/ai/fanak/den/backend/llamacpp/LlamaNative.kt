@@ -12,6 +12,9 @@ internal object LlamaNative {
         System.getProperty("den.engineLib")?.let { System.load(it) } ?: System.loadLibrary("den_llamacpp")
     }
 
+    // Folders of downloaded backend packs; only before the first call to devices or load.
+    external fun setPackDirs(dirs: Array<String>)
+
     // "name\tdescription\tgpu|npu|cpu" per device
     external fun devices(): Array<String>
 

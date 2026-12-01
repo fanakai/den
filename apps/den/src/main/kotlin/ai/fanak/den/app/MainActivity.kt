@@ -106,6 +106,7 @@ class MainActivity : Activity() {
         showHttp()
         showServers()
         showDiagnostics()
+        packStatus.text = "Downloaded for this phone: ${BackendUpdates.status}"
     }
 
     // Each alias, the model behind it now, and a button that moves it: through the models, then back to its defaults.
@@ -299,11 +300,15 @@ class MainActivity : Activity() {
             .setPositiveButton("Close", null).show()
     }
 
+    // Updated on each resume: the service checks the backend index after the screen is first drawn.
+    private val packStatus by lazy { TextView(this) }
+
     // The backends with their descriptors; filled once, off the main thread (the version comes from the engine).
     private val backendsView by lazy {
         LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             addView(TextView(context).apply { text = "\nBackends"; textSize = 18f })
+            addView(packStatus)
             scope.launch {
                 benchDen.backendDescriptors().forEach { d ->
                     addView(TextView(context).apply {
