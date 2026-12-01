@@ -561,6 +561,9 @@ abstract class DenModel : AutoCloseable {
     // phone and in connected mode.
     open val offPhone: String? get() = null
 
+    // The server that runs it, as named on the Den screen; null on the phone and in connected mode.
+    open val server: String? get() = null
+
     // True when an earlier candidate failed and this one runs instead.
     val fallback: Boolean get() = failures.isNotEmpty()
 
@@ -612,6 +615,7 @@ internal class LocalModel(
     override val location get() = last.candidate.location
     override val rejected get() = last.rejected
     override val offPhone get() = last.offPhone
+    override val server get() = last.session.server
     override val contextLength get() = last.contextLength
     override val failures get() = last.failures
 

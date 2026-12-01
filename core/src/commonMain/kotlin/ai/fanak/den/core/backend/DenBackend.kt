@@ -33,6 +33,9 @@ interface DenBackend {
 interface Session {
     fun generate(req: GenRequest): Flow<GenEvent>
 
+    // The name of the server that runs it, for a remote backend; null on the phone.
+    val server: String? get() = null
+
     // A second session on the same loaded weights, with its own context: requests on the two run at the same time.
     // Null when the backend cannot (one context per model), or when memory does not allow it.
     fun fork(): Session? = null

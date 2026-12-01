@@ -522,11 +522,14 @@ class MainActivity : Activity() {
         return button("${label[level]} (tap: ${label[next]!!.replaceFirstChar { it.lowercase() }})") { Reach.set(this, client, next) }
     }
 
-    // Where the client's requests ran, e.g. "ran on DEVICE 12 times (3400 tokens), LAN 2 times (310 tokens)".
+    // Where the client's requests ran, e.g. "ran on DEVICE 12 times (3400 tokens), LAN 2 times (310 tokens)", then
+    // per server: "home-pc 2 times (310 tokens)".
     private fun ran(client: String): String {
         val r = Reach.ran(this, client)
         if (r.isEmpty()) return ""
+        val at = Reach.ranAt(this, client)
         return "\nran on " + r.entries.joinToString { (l, v) -> "${l.name} ${v.first} times (${v.second} tokens)" } +
+            (if (at.isEmpty()) "" else "\nby server: " + at.entries.sortedBy { it.key }.joinToString { (e, v) -> "$e ${v.first} times (${v.second} tokens)" }) +
             (Reach.lastOffPhone(this, client)?.let { "\nlast off the phone, $it" } ?: "")
     }
 
