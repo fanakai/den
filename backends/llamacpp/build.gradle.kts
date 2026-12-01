@@ -21,6 +21,7 @@ android {
     ndkVersion = "29.0.14206865"
 
     defaultConfig {
+        consumerProguardFiles("consumer-rules.pro")
         minSdk = 28
         ndk { abiFilters += "arm64-v8a" }
         externalNativeBuild {
