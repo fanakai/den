@@ -73,5 +73,5 @@ The Helio G99 (Galaxy A15, also from the lab) has 3.6 GB of RAM, so only 0.6B is
 
 ## Contributing
 
-Run the benchmark on your phone and open a pull request with the file. `den bench` (#14) will generate it.
-Then run `./gradlew :core:jvmTest -Pden.writeTable` to update the table above, which CI checks against the files.
+Run **Benchmark** in the Den app (`den bench`), then **Open pull request** for a chip without a recipe, or **Send as
+issue** for one that has a recipe: both open GitHub with the file filled in. With a clone, put the file here and run `./gradlew :core:jvmTest -Pden.writeTable` to update the table above, which CI checks against the files.
