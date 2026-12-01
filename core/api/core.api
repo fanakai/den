@@ -49,6 +49,61 @@ public final class ai/fanak/den/core/backend/BackendDescriptor$Companion {
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
+public final class ai/fanak/den/core/backend/BackendIndex {
+	public static final field Companion Lai/fanak/den/core/backend/BackendIndex$Companion;
+	public static final field SCHEMA I
+	public fun <init> (ILjava/util/List;)V
+	public synthetic fun <init> (ILjava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()I
+	public final fun component2 ()Ljava/util/List;
+	public final fun copy (ILjava/util/List;)Lai/fanak/den/core/backend/BackendIndex;
+	public static synthetic fun copy$default (Lai/fanak/den/core/backend/BackendIndex;ILjava/util/List;ILjava/lang/Object;)Lai/fanak/den/core/backend/BackendIndex;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun forDevice (Lai/fanak/den/core/device/DeviceProfile;Ljava/lang/String;Ljava/lang/String;)Ljava/util/List;
+	public final fun getPacks ()Ljava/util/List;
+	public final fun getSchema ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class ai/fanak/den/core/backend/BackendIndex$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lai/fanak/den/core/backend/BackendIndex$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lai/fanak/den/core/backend/BackendIndex;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lai/fanak/den/core/backend/BackendIndex;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class ai/fanak/den/core/backend/BackendIndex$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class ai/fanak/den/core/backend/BackendIndexKt {
+	public static final fun planInstall (Ljava/util/List;Ljava/util/List;Ljava/lang/String;)Lai/fanak/den/core/backend/InstallPlan;
+}
+
+public final class ai/fanak/den/core/backend/BackendIndexReader {
+	public static final field INSTANCE Lai/fanak/den/core/backend/BackendIndexReader;
+	public final fun fetch (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun parse ([BLjava/lang/String;Ljava/lang/String;)Lai/fanak/den/core/backend/BackendIndex;
+	public final fun verify ([BLjava/lang/String;Ljava/lang/String;)Z
+}
+
+public final class ai/fanak/den/core/backend/BackendInstaller {
+	public static final field MANIFEST Ljava/lang/String;
+	public fun <init> (Ljava/io/File;)V
+	public final fun commit (Ljava/lang/String;)V
+	public final fun dir (Ljava/lang/String;)Ljava/io/File;
+	public final fun install (Lai/fanak/den/core/backend/BackendPack;Lkotlin/jvm/functions/Function3;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun install$default (Lai/fanak/den/core/backend/BackendInstaller;Lai/fanak/den/core/backend/BackendPack;Lkotlin/jvm/functions/Function3;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun installed ()Ljava/util/List;
+	public final fun remove (Ljava/lang/String;)V
+	public final fun rollback (Ljava/lang/String;)V
+}
+
 public final class ai/fanak/den/core/backend/BackendMode : java/lang/Enum {
 	public static final field CHAT Lai/fanak/den/core/backend/BackendMode;
 	public static final field Companion Lai/fanak/den/core/backend/BackendMode$Companion;
@@ -59,6 +114,43 @@ public final class ai/fanak/den/core/backend/BackendMode : java/lang/Enum {
 }
 
 public final class ai/fanak/den/core/backend/BackendMode$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class ai/fanak/den/core/backend/BackendPack {
+	public static final field Companion Lai/fanak/den/core/backend/BackendPack$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lai/fanak/den/core/backend/PackRequirements;Ljava/util/List;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lai/fanak/den/core/backend/PackRequirements;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Lai/fanak/den/core/backend/PackRequirements;
+	public final fun component5 ()Ljava/util/List;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lai/fanak/den/core/backend/PackRequirements;Ljava/util/List;)Lai/fanak/den/core/backend/BackendPack;
+	public static synthetic fun copy$default (Lai/fanak/den/core/backend/BackendPack;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lai/fanak/den/core/backend/PackRequirements;Ljava/util/List;ILjava/lang/Object;)Lai/fanak/den/core/backend/BackendPack;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getEngine ()Ljava/lang/String;
+	public final fun getEngineVersion ()Ljava/lang/String;
+	public final fun getFiles ()Ljava/util/List;
+	public final fun getId ()Ljava/lang/String;
+	public final fun getRequires ()Lai/fanak/den/core/backend/PackRequirements;
+	public fun hashCode ()I
+	public final fun sameFiles (Lai/fanak/den/core/backend/BackendPack;)Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class ai/fanak/den/core/backend/BackendPack$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lai/fanak/den/core/backend/BackendPack$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lai/fanak/den/core/backend/BackendPack;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lai/fanak/den/core/backend/BackendPack;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class ai/fanak/den/core/backend/BackendPack$Companion {
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
@@ -259,6 +351,21 @@ public final class ai/fanak/den/core/backend/Health$Ok : ai/fanak/den/core/backe
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class ai/fanak/den/core/backend/InstallPlan {
+	public fun <init> (Ljava/util/List;Ljava/util/List;Ljava/util/List;)V
+	public final fun component1 ()Ljava/util/List;
+	public final fun component2 ()Ljava/util/List;
+	public final fun component3 ()Ljava/util/List;
+	public final fun copy (Ljava/util/List;Ljava/util/List;Ljava/util/List;)Lai/fanak/den/core/backend/InstallPlan;
+	public static synthetic fun copy$default (Lai/fanak/den/core/backend/InstallPlan;Ljava/util/List;Ljava/util/List;Ljava/util/List;ILjava/lang/Object;)Lai/fanak/den/core/backend/InstallPlan;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getInstall ()Ljava/util/List;
+	public final fun getKeep ()Ljava/util/List;
+	public final fun getRemove ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
 public final class ai/fanak/den/core/backend/KvCache : java/lang/Enum {
 	public static final field Companion Lai/fanak/den/core/backend/KvCache$Companion;
 	public static final field F16 Lai/fanak/den/core/backend/KvCache;
@@ -321,6 +428,81 @@ public final class ai/fanak/den/core/backend/Location : java/lang/Enum {
 }
 
 public final class ai/fanak/den/core/backend/Location$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class ai/fanak/den/core/backend/PackFile {
+	public static final field Companion Lai/fanak/den/core/backend/PackFile$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;JLjava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()J
+	public final fun component4 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;JLjava/lang/String;)Lai/fanak/den/core/backend/PackFile;
+	public static synthetic fun copy$default (Lai/fanak/den/core/backend/PackFile;Ljava/lang/String;Ljava/lang/String;JLjava/lang/String;ILjava/lang/Object;)Lai/fanak/den/core/backend/PackFile;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getName ()Ljava/lang/String;
+	public final fun getSha256 ()Ljava/lang/String;
+	public final fun getSizeBytes ()J
+	public final fun getUrl ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class ai/fanak/den/core/backend/PackFile$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lai/fanak/den/core/backend/PackFile$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lai/fanak/den/core/backend/PackFile;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lai/fanak/den/core/backend/PackFile;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class ai/fanak/den/core/backend/PackFile$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class ai/fanak/den/core/backend/PackRequirements {
+	public static final field Companion Lai/fanak/den/core/backend/PackRequirements$Companion;
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/String;Ljava/lang/Integer;Ljava/util/Set;Ljava/lang/String;ZLjava/lang/String;Ljava/util/Set;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/Integer;Ljava/util/Set;Ljava/lang/String;ZLjava/lang/String;Ljava/util/Set;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/Integer;
+	public final fun component3 ()Ljava/util/Set;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Z
+	public final fun component6 ()Ljava/lang/String;
+	public final fun component7 ()Ljava/util/Set;
+	public final fun copy (Ljava/lang/String;Ljava/lang/Integer;Ljava/util/Set;Ljava/lang/String;ZLjava/lang/String;Ljava/util/Set;)Lai/fanak/den/core/backend/PackRequirements;
+	public static synthetic fun copy$default (Lai/fanak/den/core/backend/PackRequirements;Ljava/lang/String;Ljava/lang/Integer;Ljava/util/Set;Ljava/lang/String;ZLjava/lang/String;Ljava/util/Set;ILjava/lang/Object;)Lai/fanak/den/core/backend/PackRequirements;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAbi ()Ljava/lang/String;
+	public final fun getCpuFeatures ()Ljava/util/Set;
+	public final fun getGpu ()Ljava/lang/String;
+	public final fun getMinApi ()Ljava/lang/Integer;
+	public final fun getNpu ()Ljava/lang/String;
+	public final fun getOpenCl ()Z
+	public final fun getSocs ()Ljava/util/Set;
+	public fun hashCode ()I
+	public final fun metBy (Lai/fanak/den/core/device/DeviceProfile;)Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class ai/fanak/den/core/backend/PackRequirements$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lai/fanak/den/core/backend/PackRequirements$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lai/fanak/den/core/backend/PackRequirements;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lai/fanak/den/core/backend/PackRequirements;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class ai/fanak/den/core/backend/PackRequirements$Companion {
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
