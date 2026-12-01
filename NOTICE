@@ -16,7 +16,16 @@ OpenCL headers of the Khronos Group, compiled into libggml-opencl
   Copyright (c) 2008-2020 The Khronos Group Inc.
   Apache License 2.0 (licenses/Apache-2.0.txt)
 
-Kotlin standard library, kotlinx.coroutines and kotlinx.serialization
+LiteRT-LM (com.google.ai.edge.litertlm, native library liblitertlm_jni), with backends/litertlm
+  Copyright The LiteRT-LM Authors
+  Apache License 2.0 (licenses/Apache-2.0.txt). Its own licence file and the notices of the third-party code in
+  its native library ship with it under den/notices/litertlm.
+
+Gson (com.google.code.gson), with backends/litertlm
+  Copyright Google Inc.
+  Apache License 2.0 (licenses/Apache-2.0.txt)
+
+Kotlin standard library, kotlin-reflect, kotlinx.coroutines and kotlinx.serialization
   Copyright JetBrains s.r.o. and contributors
   Apache License 2.0 (licenses/Apache-2.0.txt)
 
