@@ -169,6 +169,7 @@ public abstract class ai/fanak/den/DenModel : java/lang/AutoCloseable {
 	public fun getOffPhone ()Ljava/lang/String;
 	public abstract fun getQuant ()Ljava/lang/String;
 	public fun getRejected ()Ljava/util/List;
+	public fun getServer ()Ljava/lang/String;
 	public abstract fun getSource ()Lai/fanak/den/core/router/Source;
 	public final fun newChat (Ljava/lang/String;IF)Lai/fanak/den/Chat;
 	public static synthetic fun newChat$default (Lai/fanak/den/DenModel;Ljava/lang/String;IFILjava/lang/Object;)Lai/fanak/den/Chat;

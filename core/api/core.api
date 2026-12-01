@@ -339,12 +339,14 @@ public abstract interface class ai/fanak/den/core/backend/Session {
 	public static synthetic fun embed$suspendImpl (Lai/fanak/den/core/backend/Session;Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun fork ()Lai/fanak/den/core/backend/Session;
 	public abstract fun generate (Lai/fanak/den/core/backend/GenRequest;)Lkotlinx/coroutines/flow/Flow;
+	public fun getServer ()Ljava/lang/String;
 	public abstract fun unload ()V
 }
 
 public final class ai/fanak/den/core/backend/Session$DefaultImpls {
 	public static fun embed (Lai/fanak/den/core/backend/Session;Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static fun fork (Lai/fanak/den/core/backend/Session;)Lai/fanak/den/core/backend/Session;
+	public static fun getServer (Lai/fanak/den/core/backend/Session;)Ljava/lang/String;
 }
 
 public final class ai/fanak/den/core/backend/SlotPolicy : java/lang/Enum {

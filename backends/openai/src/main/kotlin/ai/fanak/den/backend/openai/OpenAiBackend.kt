@@ -105,6 +105,8 @@ class OpenAiBackend(
         }
 
     private inner class OpenAiSession(private val model: String) : Session {
+        override val server get() = endpoint.name
+
         override fun generate(req: GenRequest): Flow<GenEvent> = callbackFlow {
             if (req.tools.isNotEmpty()) throw UnsupportedFeatureException("tools", id)
             if (req.grammar != null) throw UnsupportedFeatureException("grammar", id)

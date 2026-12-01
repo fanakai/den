@@ -174,8 +174,11 @@ class OpenAiBackendTest {
         val free = ServerSocket(0).use { it.localPort }
         list = listOf(endpoint.copy(name = "down", baseUrl = "http://127.0.0.1:$free/v1"), endpoint)
         assertTrue(Accel.CPU in lan.probe(DEVICE).accels)
-        val text = lan.load(Artifact(variant, ""), LoadOptions(Accel.CPU)).generate(ask("hello there")).filterIsInstance<GenEvent.Text>().toList()
+        val session = lan.load(Artifact(variant, ""), LoadOptions(Accel.CPU))
+        val text = session.generate(ask("hello there")).filterIsInstance<GenEvent.Text>().toList()
         assertEquals("hello there ", text.joinToString("") { it.text })
+        // The session names the server that answered, for the counts per server.
+        assertEquals("pc", session.server)
         // A cloud endpoint is not in the LAN backend.
         list = listOf(endpoint.copy(location = Location.CLOUD))
         assertEquals(ai.fanak.den.core.backend.Capabilities.NONE, lan.probe(DEVICE))
