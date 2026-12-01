@@ -61,7 +61,8 @@ cd den
 |---|---|
 | `core/` | Router, backend interface, model files, recipes (Kotlin Multiplatform, no Android dependency). |
 | `service/` | The OpenAI-compatible HTTP server. |
-| `backends/llamacpp/` | llama.cpp through JNI, CPU and Adreno OpenCL. |
+| `backends/llamacpp/` | llama.cpp through JNI, CPU and Adreno OpenCL; the Hexagon NPU in an opt-in build. |
+| `backends/litertlm/` | LiteRT-LM: `.litertlm` files on the CPU and the GPU. |
 | `backends/openai/` | OpenAI-compatible servers on the local network or in the cloud. |
 | `sdk/kotlin/` | Android SDK: device probe, catalog, downloads, connected mode. |
 | `apps/den/` | The Den app: shared models, app approvals, HTTP endpoint. |
@@ -71,8 +72,12 @@ More in [docs/](docs/): the AIDL interface, the HTTP API, privacy and the threat
 
 ## Status
 
-Early and Android only. llama.cpp is the one on-phone backend today; LiteRT-LM and the NPUs are planned (milestone M6). Plans and progress are in the [issues](https://github.com/fanakai/den/issues) and [milestones](https://github.com/fanakai/den/milestones).
+Early and Android only, with no published release yet. On the phone, Den runs llama.cpp (CPU and Adreno GPU) and LiteRT-LM (CPU and GPU). The Hexagon NPU works through llama.cpp in a build of its own (`-Pden.hexagon`), measured on the Galaxy S25; the release does not ship it yet. Plans and progress are in the [issues](https://github.com/fanakai/den/issues) and [milestones](https://github.com/fanakai/den/milestones).
+
+## Contributing
+
+A recipe measured on your own phone is the easiest way to help. [CONTRIBUTING.md](CONTRIBUTING.md) says how, and how to send code. Everyone taking part follows the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## License
 
-Apache-2.0, see [LICENSE](LICENSE) and [NOTICE](NOTICE). Security reports: [SECURITY.md](SECURITY.md).
+Apache-2.0, see [LICENSE](LICENSE) and [NOTICE](NOTICE). The name and logo are covered by [TRADEMARKS.md](TRADEMARKS.md). Security reports: [SECURITY.md](SECURITY.md).
