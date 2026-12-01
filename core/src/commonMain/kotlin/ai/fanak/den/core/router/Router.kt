@@ -15,6 +15,7 @@ import ai.fanak.den.core.model.ModelCatalog
 import ai.fanak.den.core.model.ModelFormat
 import ai.fanak.den.core.model.ModelStore
 import ai.fanak.den.core.model.Variant
+import ai.fanak.den.core.recipe.Avoid
 import ai.fanak.den.core.recipe.PathSpeed
 import ai.fanak.den.core.recipe.RecipeChoice
 import ai.fanak.den.core.recipe.RecipeStore
@@ -80,7 +81,7 @@ data class Failure(val candidate: Candidate, val error: Throwable)
 data class Expected(val promptTokens: Int, val outputTokens: Int)
 
 // Why a file, or a path for it, is not in the plan.
-enum class RejectReason { OTHER_SOC, CONTEXT, LICENCE, RAM, PHONE_RAM, DISK, NO_BACKEND, ARCHITECTURE, LOW_BIT, CRASHED }
+enum class RejectReason { OTHER_SOC, CONTEXT, LICENCE, RAM, PHONE_RAM, DISK, NO_BACKEND, ARCHITECTURE, LOW_BIT, CRASHED, AVOIDED }
 
 data class Rejection(
     val quant: String,
@@ -211,10 +212,12 @@ class Router(
         val measured = (local?.find(device).orEmpty().flatMap { it.speedsFor(size?.arch, size?.params, sameSize = true) } +
             recipes.find(device).flatMap { it.speedsFor(size?.arch, size?.params) }).distinctBy { it.choice }.associateBy { it.choice }
 
+        val avoid = avoided(device, variants)
         val onPhone = (fromRecipes + fromLocal + defaults)
             .filter { it.location == Location.DEVICE }
             .distinctBy { Triple(it.backend.id, it.accel, it.variant) }
             .filterNot { failures.isBlocked(key(device, it)) }
+            .filterNot { c -> avoid.any { it.matches(c.backend.id, c.accel, c.variant) } }
             .let { plan -> if (expected == null) plan else soonestFirst(plan, measured, expected) }
             // Hot: smaller files first, each still on its accelerators in order (a stable sort).
             .let { plan -> if (Thermal.hot(device.thermal)) plan.sortedBy { it.variant.sizeBytes } else plan }
@@ -269,6 +272,7 @@ class Router(
         val caps = backends.mapNotNull { b -> runCatching { b.probe(device) }.getOrNull()?.let { b to it } }
         val ctx = minContext ?: 0
         val rejected = mutableListOf<Rejection>()
+        val avoid = avoided(device, catalog.variants(model))
         for (v in catalog.variants(model)) {
             fun no(reason: RejectReason, detail: String) = rejected.add(Rejection(v.quant, v.format, reason, detail))
             val need = ramNeed(v, ctx, mmap)
@@ -286,6 +290,9 @@ class Router(
                     c.accels.filter { c.supports(it, v.format) }.forEach { accel ->
                         if (failures.isBlocked(key(device, Candidate(b, accel, v, Source.DEFAULT)))) {
                             rejected += Rejection(v.quant, v.format, RejectReason.CRASHED, "crashed the engine before", b.id, accel)
+                        }
+                        avoid.firstOrNull { it.matches(b.id, accel, v) }?.let {
+                            rejected += Rejection(v.quant, v.format, RejectReason.AVOIDED, "the recipe avoids it: ${it.reason}", b.id, accel)
                         }
                     }
                 }
@@ -472,6 +479,15 @@ class Router(
     private fun fitsContext(v: Variant, minContext: Int?) = minContext == null || v.maxContext == null || v.maxContext >= minContext
 
     private fun licenceOk(v: Variant) = allowLicence(catalog.remote(v)?.licence)
+
+    // What the recipes of this phone avoid for this model, on any path: a choice that gives wrong output raises no error.
+    private fun avoided(device: DeviceProfile, variants: List<Variant>): List<Avoid> {
+        val size = variants.firstOrNull { it.params != null } ?: return emptyList()
+        return recipes.find(device).flatMap { it.avoidsFor(size.arch, size.params) }
+    }
+
+    private fun Avoid.matches(backend: String, accel: Accel, v: Variant) =
+        choice.backend == backend && choice.accel == accel && choice.format == v.format && choice.quant == v.quant
 
     private fun fits(v: Variant, context: Int, device: DeviceProfile, mmap: Boolean, free: Int, kv: KvCache = KvCache.F16) =
         ramNeed(v, context, mmap, kv).let { it.freeMb <= free && it.totalMb <= device.ramMb }

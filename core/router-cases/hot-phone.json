@@ -1,0 +1,93 @@
+{
+  "description": "On a hot phone the smaller file comes first, each file still on its accelerators in the recipe's order",
+  "device": {
+    "platform": "ANDROID",
+    "osApi": 34,
+    "soc": "SM7325",
+    "socFamily": "snapdragon-778g",
+    "abi": "arm64-v8a",
+    "ramMb": 5500,
+    "availRamMb": 1900,
+    "thermal": "SEVERE"
+  },
+  "backends": [
+    {
+      "id": "llamacpp",
+      "accels": [
+        "cpu",
+        "gpu"
+      ],
+      "formats": [
+        "gguf"
+      ]
+    }
+  ],
+  "variants": [
+    {
+      "model": "qwen3-0.6b",
+      "format": "gguf",
+      "quant": "q4_0",
+      "sizeBytes": 400000000,
+      "minRamMb": 381,
+      "arch": "qwen3",
+      "params": 596049920,
+      "kvBytesPerToken": 114688
+    },
+    {
+      "model": "qwen3-0.6b",
+      "format": "gguf",
+      "quant": "q4_k_m",
+      "sizeBytes": 420000000,
+      "minRamMb": 400,
+      "arch": "qwen3",
+      "params": 596049920,
+      "kvBytesPerToken": 114688
+    }
+  ],
+  "recipes": [
+    {
+      "soc_family": "snapdragon-778g",
+      "soc": "SM7325",
+      "rankings": [
+        {
+          "model": {
+            "arch": "qwen3",
+            "params_b": 0.6
+          },
+          "choices": [
+            {
+              "backend": "llamacpp",
+              "accel": "cpu",
+              "format": "gguf",
+              "quant": "q4_k_m"
+            },
+            {
+              "backend": "llamacpp",
+              "accel": "gpu",
+              "format": "gguf",
+              "quant": "q4_k_m"
+            },
+            {
+              "backend": "llamacpp",
+              "accel": "cpu",
+              "format": "gguf",
+              "quant": "q4_0"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "request": {
+    "model": "qwen3-0.6b"
+  },
+  "expect": {
+    "plan": [
+      "llamacpp cpu q4_0",
+      "llamacpp gpu q4_0",
+      "llamacpp cpu q4_k_m",
+      "llamacpp gpu q4_k_m"
+    ],
+    "source": "RECIPE_SOC"
+  }
+}

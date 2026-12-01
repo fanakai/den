@@ -1412,6 +1412,7 @@ public final class ai/fanak/den/core/recipe/Recipe {
 	public static final field SCHEMA I
 	public fun <init> (ILjava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/util/List;)V
 	public synthetic fun <init> (ILjava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun avoidsFor (Ljava/lang/String;Ljava/lang/Long;)Ljava/util/List;
 	public final fun choicesFor (Ljava/lang/String;Ljava/lang/Long;Z)Ljava/util/List;
 	public static synthetic fun choicesFor$default (Lai/fanak/den/core/recipe/Recipe;Ljava/lang/String;Ljava/lang/Long;ZILjava/lang/Object;)Ljava/util/List;
 	public final fun component1 ()I
@@ -1673,6 +1674,7 @@ public final class ai/fanak/den/core/router/Opened {
 
 public final class ai/fanak/den/core/router/RejectReason : java/lang/Enum {
 	public static final field ARCHITECTURE Lai/fanak/den/core/router/RejectReason;
+	public static final field AVOIDED Lai/fanak/den/core/router/RejectReason;
 	public static final field CONTEXT Lai/fanak/den/core/router/RejectReason;
 	public static final field CRASHED Lai/fanak/den/core/router/RejectReason;
 	public static final field DISK Lai/fanak/den/core/router/RejectReason;
