@@ -46,9 +46,54 @@ android.testOptions.unitTests.all {
     }
 }
 
+// The LiteRT-LM AAR carries its licence and the notices of the code in its native library: they ship under
+// assets/den/notices/litertlm, taken from the AAR of the version in use, so every app with this backend carries them.
+val litertlmAar: Configuration by configurations.creating {
+    isTransitive = false
+    isCanBeConsumed = false
+}
+
+abstract class CopyNotices : DefaultTask() {
+    @get:InputFiles
+    abstract val aar: ConfigurableFileCollection
+
+    @get:OutputDirectory
+    abstract val outputDir: DirectoryProperty
+
+    @get:Inject
+    abstract val fs: FileSystemOperations
+
+    @get:Inject
+    abstract val archives: ArchiveOperations
+
+    @TaskAction
+    fun run() {
+        val files = aar.files
+        check(files.size == 1) { "Expected one LiteRT-LM AAR, got $files" }
+        fs.sync {
+            from(archives.zipTree(files.single())) { include("LICENSE", "THIRD_PARTY_NOTICE.txt"); into("den/notices/litertlm") }
+            into(outputDir)
+        }
+        check(outputDir.file("den/notices/litertlm/THIRD_PARTY_NOTICE.txt").get().asFile.exists()) {
+            "The LiteRT-LM AAR has no THIRD_PARTY_NOTICE.txt any more"
+        }
+    }
+}
+
+val copyNotices = tasks.register<CopyNotices>("copyNotices") {
+    aar.from(litertlmAar)
+}
+
+androidComponents {
+    onVariants { variant ->
+        variant.sources.assets?.addGeneratedSourceDirectory(copyNotices, CopyNotices::outputDir)
+    }
+}
+
 dependencies {
     api(project(":core"))
     implementation("com.google.ai.edge.litertlm:litertlm-android:$litertlm")
+    litertlmAar("com.google.ai.edge.litertlm:litertlm-android:$litertlm@aar")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.9.0")
     testImplementation(kotlin("test-junit"))
 }

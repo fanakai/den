@@ -272,6 +272,31 @@ class MainActivity : Activity() {
             }
         })
         addView(text)
+        // Notices that backends ship under den/notices/<name>; some are megabytes, so a list lays out only what is seen.
+        assets.list("den/notices").orEmpty().sorted().forEach { dir ->
+            assets.list("den/notices/$dir").orEmpty().sorted().forEach { name ->
+                addView(Button(context).apply {
+                    this.text = "Show $dir $name"
+                    setOnClickListener { showNotice("den/notices/$dir/$name") }
+                })
+            }
+        }
+    }
+
+    private fun showNotice(path: String) = scope.launch {
+        val blocks = withContext(Dispatchers.IO) {
+            assets.open(path).bufferedReader().use { r -> r.readLines().chunked(50) { it.joinToString("\n") } }
+        }
+        val list = android.widget.ListView(this@MainActivity).apply {
+            isFastScrollEnabled = true
+            adapter = object : android.widget.ArrayAdapter<String>(this@MainActivity, 0, blocks) {
+                override fun getView(position: Int, convertView: android.view.View?, parent: android.view.ViewGroup) =
+                    (convertView as? TextView ?: TextView(context).apply { textSize = 10f; typeface = Typeface.MONOSPACE })
+                        .apply { text = getItem(position) }
+            }
+        }
+        android.app.AlertDialog.Builder(this@MainActivity).setTitle(path.substringAfter("den/notices/")).setView(list)
+            .setPositiveButton("Close", null).show()
     }
 
     // The backends with their descriptors; filled once, off the main thread (the version comes from the engine).
