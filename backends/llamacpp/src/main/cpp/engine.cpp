@@ -5,6 +5,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <dirent.h>
+#include <unistd.h>
 #include <mutex>
 
 #include <dlfcn.h>
@@ -78,15 +79,18 @@ static void load_best_cpu() {
     DEN_LOG_INFO("cpu backend %s (score %d)", best.c_str(), best_score);
 }
 
-// The Hexagon NPU, in APKs built with den.hexagon. The DSP reads its skel (libggml-htp-v<NN>.so) from a folder
-// through ADSP_LIBRARY_PATH, so the libraries must be extracted next to this one. The backend lists a device whose
-// session failed (no skel for this DSP, no access) as null, so it is registered only when every device opened.
-static void load_hexagon() {
-    void *h = dlopen("libggml-hexagon.so", RTLD_NOW | RTLD_LOCAL);
+// The Hexagon NPU: from a downloaded pack, or in APKs built with den.hexagon. The DSP reads its skel
+// (libggml-htp-v<NN>.so) from [dir] through ADSP_LIBRARY_PATH, so in an APK the libraries must be extracted. The backend
+// lists a device whose session failed (no skel for this DSP, no access) as null, so it is registered only when every
+// device opened.
+static void load_hexagon(const std::string &lib, std::string dir) {
+    void *h = dlopen(lib.c_str(), RTLD_NOW | RTLD_LOCAL);
     if (!h) return;
-    Dl_info info{};
-    std::string dir = dladdr((void *) &load_hexagon, &info) && info.dli_fname ? info.dli_fname : "";
-    dir = dir.substr(0, dir.rfind('/'));
+    if (dir.empty()) {
+        Dl_info info{};
+        dir = dladdr((void *) &load_hexagon, &info) && info.dli_fname ? info.dli_fname : "";
+        dir = dir.substr(0, dir.rfind('/'));
+    }
     bool skels = false;
     if (DIR *d = opendir(dir.c_str())) {
         while (dirent *e = readdir(d)) skels |= std::string(e->d_name).rfind("libggml-htp-v", 0) == 0;
@@ -114,6 +118,12 @@ static void load_hexagon() {
 }
 #endif
 
+static std::vector<std::string> g_pack_dirs;
+
+void set_pack_dirs(std::vector<std::string> dirs) { g_pack_dirs = std::move(dirs); }
+
+static bool exists(const std::string &path) { return access(path.c_str(), R_OK) == 0; }
+
 std::vector<Device> init_backends(const std::string &lib_dir) {
     std::call_once(g_backends, [&] {
         llama_log_set([](ggml_log_level level, const char *text, void *) {
@@ -123,8 +133,19 @@ std::vector<Device> init_backends(const std::string &lib_dir) {
 #ifdef __ANDROID__
             // In an APK the libraries are usually not extracted, so load by name; a missing one is skipped.
             load_best_cpu();
-            ggml_backend_load("libggml-opencl.so");
-            load_hexagon();
+            bool opencl = false, hexagon = false;
+            for (const auto &dir : g_pack_dirs) {
+                if (exists(dir + "/libggml-hexagon.so")) {
+                    load_hexagon(dir + "/libggml-hexagon.so", dir);
+                    hexagon = true;
+                } else if (exists(dir + "/libggml-opencl.so")) {
+                    DEN_LOG_INFO("opencl backend from %s: %s", dir.c_str(),
+                                 ggml_backend_load((dir + "/libggml-opencl.so").c_str()) ? "loaded" : "failed");
+                    opencl = true;
+                }
+            }
+            if (!opencl) ggml_backend_load("libggml-opencl.so");
+            if (!hexagon) load_hexagon("libggml-hexagon.so", "");
 #endif
             // Desktop builds link the CPU backend statically; nothing to load.
         } else {

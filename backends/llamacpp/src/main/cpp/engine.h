@@ -62,6 +62,9 @@ struct Device {
 // Empty lib_dir loads them by name, as inside an APK.
 std::vector<Device> init_backends(const std::string &lib_dir);
 
+// Folders of downloaded backend packs, loaded by init_backends before the APK's own copies; set before its first call.
+void set_pack_dirs(std::vector<std::string> dirs);
+
 class Engine {
 public:
     // n_threads <= 0 picks threads automatically before each generation. n_seq: requests that run at the same

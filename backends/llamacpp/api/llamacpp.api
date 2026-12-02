@@ -4,6 +4,7 @@ public final class ai/fanak/den/backend/llamacpp/EngineException : java/lang/Run
 
 public final class ai/fanak/den/backend/llamacpp/LlamaCppBackend : ai/fanak/den/core/backend/DenBackend {
 	public fun <init> ()V
+	public fun <init> (Landroid/content/Context;)V
 	public fun getAbout ()Lai/fanak/den/core/backend/BackendDescriptor;
 	public fun getDescriptor ()Lai/fanak/den/core/backend/BackendDescriptor;
 	public fun getId ()Ljava/lang/String;

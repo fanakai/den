@@ -3,6 +3,8 @@ plugins {
     kotlin("android")
 }
 
+val backendIndex = providers.gradleProperty("den.backendIndex").orNull?.takeIf { it.isNotBlank() }
+
 android {
     namespace = "ai.fanak.den.app"
     compileSdk = 36
@@ -19,7 +21,13 @@ android {
         versionCode = version.substringBefore('-').split('.').map { it.toInt() }
             .let { (major, minor, patch) -> major * 10_000 + minor * 100 + patch }
         ndk { abiFilters += "arm64-v8a" }
+        // The signed index of backend packs (OpenCL, Hexagon) and its public key, X.509 in base64. With an index, the
+        // packs are downloaded per phone and left out of the APK; without one, the APK carries them.
+        buildConfigField("String", "BACKEND_INDEX", "\"${backendIndex.orEmpty()}\"")
+        buildConfigField("String", "BACKEND_KEY", "\"${providers.gradleProperty("den.backendKey").getOrElse("")}\"")
     }
+
+    buildFeatures { buildConfig = true }
 
     // The release key lives outside the repository. ~/.gradle/gradle.properties names it:
     //   den.release.storeFile, den.release.keyAlias, den.release.passwordFile (a file holding the password).
@@ -47,7 +55,12 @@ android {
     }
 
     // With the Hexagon NPU (den.hexagon), native libraries are extracted: the DSP reads its skel from that folder.
-    packaging { jniLibs { useLegacyPackaging = !providers.gradleProperty("den.hexagon").orNull.isNullOrBlank() } }
+    packaging {
+        jniLibs {
+            useLegacyPackaging = !providers.gradleProperty("den.hexagon").orNull.isNullOrBlank()
+            if (backendIndex != null) excludes += listOf("**/libggml-opencl.so", "**/libggml-hexagon.so", "**/libggml-htp-*.so")
+        }
+    }
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

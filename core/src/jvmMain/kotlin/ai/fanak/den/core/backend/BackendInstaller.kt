@@ -69,6 +69,13 @@ class BackendInstaller(private val root: File) {
         File(root, "$id.staging").deleteTree()
     }
 
+    // A pack that did not load on this phone is not downloaded again until the index offers other files for it.
+    fun markFailed(pack: BackendPack) = File(root, "${pack.id}.failed").writeText(fingerprint(pack))
+
+    fun failed(pack: BackendPack) = File(root, "${pack.id}.failed").let { it.isFile && it.readText() == fingerprint(pack) }
+
+    private fun fingerprint(p: BackendPack) = p.files.sortedBy { it.name }.joinToString("\n") { "${it.name} ${it.sha256}" }
+
     private fun swap(id: String, staging: File) {
         val install = dir(id)
         val old = File(root, "$id.old")

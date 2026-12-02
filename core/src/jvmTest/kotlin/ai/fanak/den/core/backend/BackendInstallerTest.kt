@@ -65,6 +65,17 @@ class BackendInstallerTest {
     }
 
     @Test
+    fun aPackThatDidNotLoadIsRememberedUntilItsFilesChange() = runBlocking {
+        val v1 = pack(serve("libggml-opencl.so", "v1"))
+        installer.install(v1)
+        installer.markFailed(v1)
+        installer.rollback("opencl")
+        assertTrue(installer.failed(v1))
+        assertEquals(emptyList(), installer.installed())
+        assertFalse(installer.failed(pack(serve("libggml-opencl.so", "v2"))))
+    }
+
+    @Test
     fun aSwapCutInTheMiddleIsFinishedOnTheNextStart() = runBlocking {
         val v1 = pack(serve("libggml-opencl.so", "v1"))
         installer.install(v1)
