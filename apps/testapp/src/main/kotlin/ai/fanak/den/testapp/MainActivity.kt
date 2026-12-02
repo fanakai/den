@@ -9,6 +9,8 @@ import ai.fanak.den.core.backend.GenEvent
 import ai.fanak.den.core.backend.GenRequest
 import ai.fanak.den.core.backend.Role
 import ai.fanak.den.core.bench.Contribute
+import ai.fanak.den.core.recipe.InMemoryRecipeStore
+import ai.fanak.den.core.recipe.RecipeChoice
 import ai.fanak.den.core.router.NoUsableBackendException
 import android.app.Activity
 import android.os.Bundle
@@ -179,6 +181,7 @@ class MainActivity : Activity() {
                 m.rejected.forEach { log("left out: ${it.quant}${it.accel?.let { a -> " on $a" } ?: ""}: ${it.reason}, ${it.detail}") }
                 log("using ${m.backend} ${m.accel} ${m.quant} (${m.source}), licence ${m.licence}, connected ${m.connected}, load ${System.currentTimeMillis() - t0} ms, free ${den.device().availRamMb} MB")
                 if (m.connected) log("http endpoint ${den.httpEndpoint()}")
+                log(recipeLine(m))
 
                 // A chat of --ei turns N: each turn's first token should not grow with the history.
                 val turns = intent.getIntExtra("turns", 0)
@@ -255,6 +258,21 @@ class MainActivity : Activity() {
         loaded?.close()
         den.close()
         super.onDestroy()
+    }
+
+    // What this phone's recipe measured for the path in use, for scripts/phone-check.sh to compare with.
+    private fun recipeLine(m: DenModel): String {
+        val v = den.plan(model).firstOrNull { it.variant.quant == m.quant }?.variant
+        val recipes = InMemoryRecipeStore(den.recipes).find(den.device())
+        fun RecipeChoice.isPath() = backend == m.backend && accel == m.accel && quant == m.quant
+        for (r in recipes) {
+            val k = r.rankingFor(v?.arch, v?.params) ?: continue
+            val decode = k.speeds.firstOrNull { it.choice.isPath() }?.decodeTps
+                ?: k.measured?.takeIf { k.choices.firstOrNull()?.isPath() == true }?.decodeTps
+                ?: continue
+            return "recipe ${r.soc ?: r.socFamily} ${k.model.arch} ${k.model.paramsB}B: decode $decode tok/s"
+        }
+        return "recipe: none for ${m.backend} ${m.accel} ${m.quant}"
     }
 
     private fun log(msg: String) = Log.i("DenTest", msg)

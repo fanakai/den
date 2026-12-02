@@ -40,6 +40,7 @@ git submodule update --init
 - Install with `adb install -r apps/<app>/build/outputs/apk/release/<app>-release.apk`, then read `adb logcat -s DenService:I DenTest:I DenDemo:I`.
 - The test app is driven by intent extras, for example `am start -n ai.fanak.den.testapp/.MainActivity --es model qwen3-0.6b --es mode connected --ez autorun true`. See the comment at the top of each `MainActivity`.
 - Keep the screen on while measuring: with the screen off or the app in the background, Android moves it to slower cores and the numbers drop.
+- `scripts/phone-check.sh` runs a fixed prompt through the Den app on every phone on adb, compares the decode speed with the phone's recipe, and with `--post <issue>` adds the table to an issue. Run it from cron or Task Scheduler for a nightly check; it skips locked phones and exits with 1 when a path is over 30% slower than its recipe.
 
 ## Rules
 
